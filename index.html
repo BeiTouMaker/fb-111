@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臺北市北投自造教育及科技中心 — 貼文備份檢視器</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --primary-bg: #f0fdfa;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      opacity: 0.88;
+    }
+
+    .btn-reupload {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: none;
+    }
+
+    .btn-reupload:hover {
+      background: rgba(255,255,255,0.28);
+    }
+
+    .search-bar {
+      position: relative;
+      display: none;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.5rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .search-bar::before {
+      content: "🔍";
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    /* 上傳區域 */
+    #uploadZone {
+      background: var(--card-bg);
+      border: 2.5px dashed var(--primary-light);
+      border-radius: 18px;
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+      margin: 2rem auto;
+      max-width: 680px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s;
+    }
+
+    #uploadZone.dragover {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      transform: scale(1.01);
+    }
+
+    .upload-icon {
+      font-size: 3.2rem;
+      margin-bottom: 1rem;
+    }
+
+    #uploadZone h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    #uploadZone p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover { background: #115e59; }
+
+    .upload-note {
+      margin-top: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      text-align: left;
+      display: inline-block;
+    }
+
+    /* 分類篩選標籤 */
+    #controlsArea {
+      display: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .tag-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tag-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tag-count {
+      font-size: 0.75rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.08);
+    }
+
+    .tag-btn.active .tag-count {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* 貼文卡片 */
+    .posts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .post-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .post-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .post-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary);
+      border: 1px solid #99f6e4;
+    }
+
+    .post-content {
+      font-size: 0.96rem;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 1rem;
+    }
+
+    .post-content a {
+      color: #0284c7;
+      text-decoration: underline;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .media-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #e2e8f0;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+    }
+
+    .media-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s;
+    }
+
+    .media-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .video-list video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    #loadMoreBtn {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 0.7rem 2rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: none;
+    }
+
+    #loadMoreBtn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+
+    /* 燈箱 Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1.5rem;
+    }
+
+    #lightbox.open { display: flex; }
+
+    #lightbox img {
+      max-width: 92vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    #lightboxCaption {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      margin-top: 0.9rem;
+      max-width: 820px;
+      text-align: center;
+      max-height: 12vh;
+      overflow-y: auto;
+    }
+
+    .lb-btn {
+      position: fixed;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+
+    .lb-btn:hover { background: rgba(255,255,255,0.3); }
+    #lbClose { top: 18px; right: 20px; }
+    #lbPrev { left: 18px; top: 50%; transform: translateY(-50%); }
+    #lbNext { right: 18px; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 640px) {
+      .post-card { padding: 1.1rem; }
+      .media-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+      #lbPrev, #lbNext { width: 38px; height: 38px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🛠️</div>
+        <div>
+          <h1>臺北市北投自造教育及科技中心</h1>
+          <p>Facebook 貼文備份萬用檢視器</p>
+        </div>
+      </div>
+      <button id="reuploadBtn" class="btn-reupload">📂 切換其他 HTML 檔</button>
+    </div>
+    <div class="search-bar" id="searchBarWrap">
+      <input type="text" id="searchInput" placeholder="搜尋貼文標題、內文、日期或分類..." />
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 檔案上傳區 -->
+  <section id="uploadZone">
+    <div class="upload-icon">📄</div>
+    <h2>載入 Facebook 匯出的原始貼文 HTML 檔</h2>
+    <p>支援瀏覽器本機端解析，資料不會上傳至任何伺服器，可 100% 完整讀取所有貼文、相片與影片。</p>
+    <input type="file" id="fileInput" accept=".html,.htm" hidden />
+    <button class="btn-primary" id="chooseFileBtn">📂 選擇原始 HTML 檔案</button>
+    <br />
+    <div class="upload-note">
+      <strong>💡 小提醒：</strong>請將本 <code>index.html</code> 放在與 <code>this_profile's_activity_across_facebook/</code> 資料夾<strong>同一層目錄</strong>，相片與影片即可直接離線正常顯示。
+    </div>
+  </section>
+
+  <!-- 篩選與統計區 -->
+  <section id="controlsArea">
+    <div class="filter-tags" id="filterTags"></div>
+    <div class="status-bar" id="statusBar"></div>
+  </section>
+
+  <!-- 貼文列表 -->
+  <section class="posts-list" id="postsList"></section>
+
+  <!-- 分頁載入 -->
+  <div class="load-more-wrap">
+    <button id="loadMoreBtn">載入更多貼文</button>
+  </div>
+</main>
+
+<!-- 相片燈箱 -->
+<div id="lightbox">
+  <button class="lb-btn" id="lbClose" title="關閉 (ESC)">&times;</button>
+  <button class="lb-btn" id="lbPrev" title="上一張">&#10094;</button>
+  <img id="lbImg" src="" alt="相片預覽" />
+  <button class="lb-btn" id="lbNext" title="下一張">&#10095;</button>
+  <div id="lightboxCaption"></div>
+</div>
+
+<script>
+  const CATEGORIES = [
+    "全部",
+    "教師研習與交流",
+    "暑期營隊",
+    "課程體驗與參訪",
+    "競賽榮譽",
+    "公告與日常",
+    "其他動態"
+  ];
+
+  const PAGE_SIZE = 20;
+  let allPosts = [];
+  let filteredPosts = [];
+  let activeCategory = "全部";
+  let visibleCount = PAGE_SIZE;
+  let lbItems = [];
+  let lbIndex = 0;
+
+  const uploadZone = document.getElementById("uploadZone");
+  const fileInput = document.getElementById("fileInput");
+  const chooseFileBtn = document.getElementById("chooseFileBtn");
+  const reuploadBtn = document.getElementById("reuploadBtn");
+  const searchBarWrap = document.getElementById("searchBarWrap");
+  const searchInput = document.getElementById("searchInput");
+  const controlsArea = document.getElementById("controlsArea");
+  const filterTags = document.getElementById("filterTags");
+  const statusBar = document.getElementById("statusBar");
+  const postsList = document.getElementById("postsList");
+  const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+  // 綁定上傳事件
+  chooseFileBtn.addEventListener("click", () => fileInput.click());
+  reuploadBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  ["dragenter", "dragover"].forEach(evt => {
+    uploadZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadZone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(evt => {
+    uploadZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove("dragover");
+    });
+  });
+  uploadZone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  // 讀取與解析 HTML
+  function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const htmlText = e.target.result;
+      parseFacebookHTML(htmlText);
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function classifyPost(text) {
+    if (/暑期營隊|夏令營|營隊/.test(text)) return "暑期營隊";
+    if (/教師研習|增能研習|輔導團|備課研習|交流|參訪交流|市長|子計畫三/.test(text)) return "教師研習與交流";
+    if (/競賽|大賽|得獎|榮獲|佳作|特優|冠軍|亞軍|季軍|頒獎|決賽/.test(text)) return "競賽榮譽";
+    if (/課程體驗|主題式科技學習課程|活動剪影|麥坤小車|藍晒|手搖車|零錢包|陶藝|四軸飛行器|動手玩智造|智能積木|我愛工具人/.test(text)) return "課程體驗與參訪";
+    if (/開放報名|公告|轉知|額滿|電話報名|設備飄移|感謝|提醒|注意事項/.test(text)) return "公告與日常";
+    return "其他動態";
+  }
+
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function linkify(text) {
+    const escaped = escapeHTML(text);
+    return escaped.replace(
+      /(https?:\/\/[^\s<>"']+)/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+  }
+
+  function parseFacebookHTML(htmlString) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlString, "text/html");
+    const sections = doc.querySelectorAll("section._a6-g, section");
+
+    const parsed = [];
+    sections.forEach(sec => {
+      const textDivs = sec.querySelectorAll("div._2pin > div");
+      let text = "";
+      textDivs.forEach(d => {
+        if (!d.querySelector("img") && !d.querySelector("video") && d.textContent.trim()) {
+          text += (text ? "\n" : "") + d.innerText.trim();
+        }
+      });
+
+      const images = [];
+      sec.querySelectorAll("img").forEach(img => {
+        const src = img.getAttribute("src");
+        if (src) {
+          const capEl = img.closest("div")?.parentElement?.querySelector("._3-95");
+          images.push({
+            src,
+            caption: capEl ? capEl.textContent.trim() : ""
+          });
+        }
+      });
+
+      const videos = [];
+      sec.querySelectorAll("video").forEach(vid => {
+        const src = vid.getAttribute("src") || vid.querySelector("source")?.getAttribute("src");
+        if (src) videos.push(src);
+      });
+
+      const dateEl = sec.querySelector("footer ._a72d, footer");
+      const date = dateEl ? dateEl.textContent.trim() : "";
+
+      if (!text && images.length === 0 && videos.length === 0) return;
+
+      const title = sec.querySelector("h2")?.textContent.trim() || "";
+      const fullTextForClass = title + " " + text;
+
+      parsed.push({
+        id: parsed.length,
+        title,
+        text: text || title,
+        date,
+        category: classifyPost(fullTextForClass),
+        images,
+        videos
+      });
+    });
+
+    allPosts = parsed;
+    activeCategory = "全部";
+    searchInput.value = "";
+    visibleCount = PAGE_SIZE;
+
+    uploadZone.style.display = "none";
+    reuploadBtn.style.display = "inline-block";
+    searchBarWrap.style.display = "block";
+    controlsArea.style.display = "block";
+
+    renderTags();
+    applyFilters();
+  }
+
+  function renderTags() {
+    const counts = {};
+    CATEGORIES.forEach(c => counts[c] = 0);
+    counts["全部"] = allPosts.length;
+    allPosts.forEach(p => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    });
+
+    filterTags.innerHTML = CATEGORIES.map(cat => `
+      <button class="tag-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">
+        ${cat} <span class="tag-count">${counts[cat] || 0}</span>
+      </button>
+    `).join("");
+
+    filterTags.querySelectorAll(".tag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        visibleCount = PAGE_SIZE;
+        renderTags();
+        applyFilters();
+      });
+    });
+  }
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    filteredPosts = allPosts.filter(p => {
+      const matchCat = activeCategory === "全部" || p.category === activeCategory;
+      if (!matchCat) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.text.toLowerCase().includes(q) ||
+        p.date.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    });
+    renderPosts();
+  }
+
+  function renderPosts() {
+    const slice = filteredPosts.slice(0, visibleCount);
+    statusBar.textContent = `共找到 ${filteredPosts.length} 則貼文，目前顯示 ${slice.length} 則`;
+
+    if (slice.length === 0) {
+      postsList.innerHTML = `<div class="empty-state">找不到符合條件的貼文，請試著更換關鍵字或分類。</div>`;
+      loadMoreBtn.style.display = "none";
+      return;
+    }
+
+    postsList.innerHTML = slice.map(post => {
+      const imagesHtml = post.images.length ? `
+        <div class="media-grid">
+          ${post.images.map((img, i) => `
+            <div class="media-item" data-post-id="${post.id}" data-img-index="${i}">
+              <img src="${escapeHTML(img.src)}" loading="lazy" alt="貼文相片"
+                onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23e2e8f0%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%2364748b%22 font-family=%22sans-serif%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3E找不到圖片檔案%3C/text%3E%3C/svg%3E'" />
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const videosHtml = post.videos.length ? `
+        <div class="video-list">
+          ${post.videos.map(src => `
+            <video controls preload="metadata">
+              <source src="${escapeHTML(src)}" />
+              您的瀏覽器不支援播放此影片。
+            </video>
+          `).join("")}
+        </div>
+      ` : "";
+
+      return `
+        <article class="post-card">
+          <div class="post-meta">
+            <span class="post-date">📅 ${escapeHTML(post.date || "未標註日期")}</span>
+            <span class="post-badge">${escapeHTML(post.category)}</span>
+          </div>
+          <div class="post-content">${linkify(post.text)}</div>
+          ${imagesHtml}
+          ${videosHtml}
+        </article>
+      `;
+    }).join("");
+
+    // 綁定燈箱點擊
+    postsList.querySelectorAll(".media-item").forEach(item => {
+      item.addEventListener("click", () => {
+        const postId = Number(item.dataset.postId);
+        const imgIndex = Number(item.dataset.imgIndex);
+        const post = allPosts.find(p => p.id === postId);
+        if (post) openLightbox(post.images, imgIndex);
+      });
+    });
+
+    // 更新載入更多按鈕
+    if (visibleCount < filteredPosts.length) {
+      loadMoreBtn.style.display = "inline-block";
+      loadMoreBtn.textContent = `載入更多貼文（剩餘 ${filteredPosts.length - visibleCount} 則）`;
+    } else {
+      loadMoreBtn.style.display = "none";
+    }
+  }
+
+  searchInput.addEventListener("input", () => {
+    visibleCount = PAGE_SIZE;
+    applyFilters();
+  });
+
+  loadMoreBtn.addEventListener("click", () => {
+    visibleCount += PAGE_SIZE;
+    renderPosts();
+  });
+
+  // 燈箱控制
+  const lightbox = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  const lbCaption = document.getElementById("lightboxCaption");
+  const lbClose = document.getElementById("lbClose");
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+
+  function openLightbox(items, index) {
+    lbItems = items;
+    lbIndex = index;
+    updateLightbox();
+    lightbox.classList.add("open");
+  }
+
+  function updateLightbox() {
+    const item = lbItems[lbIndex];
+    lbImg.src = item.src;
+    lbCaption.textContent = item.caption || `相片 ${lbIndex + 1} / ${lbItems.length}`;
+    lbPrev.style.display = lbItems.length > 1 ? "grid" : "none";
+    lbNext.style.display = lbItems.length > 1 ? "grid" : "none";
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    lbImg.src = "";
+  }
+
+  lbClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  lbPrev.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length;
+    updateLightbox();
+  });
+  lbNext.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lbIndex = (lbIndex + 1) % lbItems.length;
+    updateLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft" && lbItems.length > 1) {
+      lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length;
+      updateLightbox();
+    }
+    if (e.key === "ArrowRight" && lbItems.length > 1) {
+      lbIndex = (lbIndex + 1) % lbItems.length;
+      updateLightbox();
+    }
+  });
+</script>
+</body>
+</html>
