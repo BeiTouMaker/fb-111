@@ -514,13 +514,13 @@
       renderFeed();
     });
 
-    // 1. 先過濾掉沒有照片且幾乎沒有內文的「純分享貼文 / 純分享連結」
+// 1. 先過濾掉沒有照片的「純分享貼文 / 純分享連結」
 for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
   const p = ALL_POSTS[i];
   const t = p.title || p.header || '';
-  const b = (p.content || p.body || '').trim();
   const hasMedia = p.media && p.media.length > 0;
-  if (/分享了\s*\d*\s*(則貼文|條連結)/.test(t) && !hasMedia && b.length < 50) {
+  const isSharePost = /分享了\s*\d*\s*(則貼文|條連結)/.test(t);
+  if (isSharePost && !hasMedia) {
     ALL_POSTS.splice(i, 1);
   }
 }
