@@ -516,6 +516,35 @@
 
     renderFilterBar();
     renderFeed();
+ // 過濾掉沒有照片且幾乎沒有內文的「純分享貼文 / 純分享連結」
+for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
+  const p = ALL_POSTS[i];
+  const t = p.title || p.header || '';
+  const b = (p.content || p.body || '').trim();
+  const hasMedia = p.media && p.media.length > 0;
+  if (/分享了\s*\d*\s*(則貼文|條連結)/.test(t) && !hasMedia && b.length < 50) {
+    ALL_POSTS.splice(i, 1);
+  }
+}
+renderFilters();
+applyFilters();
+</script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cleanPhotos = () => {
+      document.querySelectorAll(".post-title, .post-body").forEach(el => {
+        // 清除開頭連續出現的「相片」與空白
+        el.textContent = el.textContent.replace(/^(\s*相片\s*)+/g, "").trim();
+      });
+    };
+    cleanPhotos();
+    // 若頁面有即時搜尋或分類篩選重新渲染，也自動再清一次
+    const container = document.getElementById("postsContainer");
+    if (container) {
+      new MutationObserver(cleanPhotos).observe(container, { childList: true });
+    }
+  });
+    
   </script>
 </body>
 </html>
