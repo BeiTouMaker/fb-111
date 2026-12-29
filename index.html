@@ -513,8 +513,8 @@
       visibleCount += PAGE_SIZE;
       renderFeed();
     });
-for (let i = POSTS.length - 1; i >= 0; i--) {
-  const p = POSTS[i];
+for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
+  const p = ALL_POSTS[i];
 
   // 1. 移除「臺北市北投自造教育及科技中心新增了 x 張相片。」
   const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*\d+\s*張相片。?/g;
