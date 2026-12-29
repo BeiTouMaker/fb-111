@@ -515,6 +515,15 @@
 for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
   const p = ALL_POSTS[i];
 
+  // 0. 隱藏沒有照片且僅為「分享了 x 則貼文/條連結」或「更新近況」的貼文
+  const t = (p.title || p.header || '').trim();
+  const hasMedia = (p.images && p.images.length > 0) || (p.videos && p.videos.length > 0);
+  const isShareOnly = /(分享了\s*\d+\s*(則貼文|條連結)|更新了近況)/.test(t);
+
+  if (isShareOnly && !hasMedia) {
+    ALL_POSTS.splice(i, 1);
+    continue;
+  }
   // 1. 移除「臺北市北投自造教育及科技中心新增了 x 張相片。」
   const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*\d+\s*張相片。?/g;
   if (p.title) p.title = p.title.replace(removePhotoTitle, '').trim();
