@@ -513,38 +513,45 @@
       visibleCount += PAGE_SIZE;
       renderFeed();
     });
+for (let i = POSTS.length - 1; i >= 0; i--) {
+  const p = POSTS[i];
 
-// 1. 先過濾掉沒有照片的「純分享貼文 / 純分享連結」
-for (let i = ALL_POSTS.length - 1; i >= 0; i--) {
-  const p = ALL_POSTS[i];
-  const t = p.title || p.header || '';
-  const hasMedia = p.media && p.media.length > 0;
-  const isSharePost = /(分享了\s*\d*\s*(則貼文|條連結)|更新了近況)/.test(t);
-  if (isSharePost && !hasMedia) {
-    ALL_POSTS.splice(i, 1);
+  // 1. 移除「臺北市北投自造教育及科技中心新增了 x 張相片。」
+  const removePhotoTitle = /臺北市北投自造教育及科技中心新增了\s*\d+\s*張相片。?/g;
+  if (p.title) p.title = p.title.replace(removePhotoTitle, '').trim();
+  if (p.header) p.header = p.header.replace(removePhotoTitle, '').trim();
+
+  // 2. 移除重複的「相片」，並將連續空白還原成換行
+  if (p.body) {
+    p.body = p.body
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
+  }
+  if (p.text) {
+    p.text = p.text
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
+  }
+  if (p.content) {
+    p.content = p.content
+      .replace(/(相片\s*){2,}/g, '')
+      .replace(/\s{2,}/g, '\n\n')
+      .trim();
+  }
+
+  // 3. 若標題變空了，就把內文的第一句話複製當作標題
+  const rawBody = (p.body || p.text || p.content || '').trim();
+  if (!p.title && rawBody) {
+    // 以換行、句號、驚嘆號或問號作為第一句的切分點
+    const firstSentence = rawBody.split(/\n+|(?<=[。！？!?])/)[0].trim();
+    p.title = firstSentence;
+    if ('header' in p && !p.header) p.header = firstSentence;
   }
 }
-
-// 2. 再用過濾後的資料畫出分類列與貼文
-renderFilterBar();
-renderFeed();
-</script>
-  <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const cleanPhotos = () => {
-      document.querySelectorAll(".post-title, .post-body").forEach(el => {
-        // 清除開頭連續出現的「相片」與空白
-        el.textContent = el.textContent.replace(/^(\s*相片\s*)+/g, "").trim();
-      });
-    };
-    cleanPhotos();
-    // 若頁面有即時搜尋或分類篩選重新渲染，也自動再清一次
-    const container = document.getElementById("postsContainer");
-    if (container) {
-      new MutationObserver(cleanPhotos).observe(container, { childList: true });
-    }
-  });
-    
+renderFilterTags();
+renderPosts();
   </script>
 </body>
 </html>
